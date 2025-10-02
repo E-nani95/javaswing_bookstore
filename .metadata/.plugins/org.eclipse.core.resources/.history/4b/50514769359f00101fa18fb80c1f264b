@@ -1,0 +1,13 @@
+package controller;
+
+import ui.LoginSession;
+import ui.Message;
+import view.BookInsert;
+import view.MainView;
+
+public class BookInsertController {
+	BookInsert bIView;
+	MainView mView;
+	LoginSession session=LoginSession.getLoginSession();
+	Message msg = new Message();
+}

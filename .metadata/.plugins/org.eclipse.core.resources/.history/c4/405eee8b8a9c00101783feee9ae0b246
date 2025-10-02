@@ -1,0 +1,21 @@
+package controller;
+
+import ui.Message;
+import view.MainView;
+import view.OrderListView;
+
+public class BookListViewController {
+	OrderListView orderView;
+	MainView mView;
+	Message msg;
+	
+	public BookListViewController(OrderListView orderView, MainView mView) {
+		this.orderView = orderView;
+		this.mView = mView;
+		
+		orderView.searchListener(e -> loginProcess());
+		orderView.mainListener(e -> backToMain());
+	}
+	
+
+}

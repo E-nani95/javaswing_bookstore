@@ -1,0 +1,78 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.BookDetailDTO;
+import db.BookListDTO;
+import db.LoginSession;
+import ui.BookDetailAPI;
+import ui.BookListAPI;
+import ui.Message;
+import view.BookDetailView;
+import view.BookListView;
+import view.JoinView;
+import view.MainView;
+
+public class BookDetailViewController {
+	BookDetailView detailView;
+	BookListView bookView;
+	Message msg=new Message();
+	BookDetailAPI api = new BookDetailAPI();
+	LoginSession session = LoginSession.get
+	
+	public BookDetailViewController(BookDetailView bookDetailView) {
+		this.detailView=bookDetailView;
+		detailView.orderListener(e->orderRecode());
+		detailView.mainListener(e->backToMain());
+	}
+
+	
+	public void plz(int b_no) {
+		if(b_no == 0) {
+			msg.errorMessage("b_no 없음");
+			return;
+		}
+//		msg.errorMessage("test1");
+		CompletableFuture<BookDetailDTO> detail_result = api.Detail(new BookDetailDTO(b_no));
+//		msg.errorMessage("test2");
+		detail_result.thenAccept(detailDto ->{
+			if(detailDto != null) {
+//				msg.errorMessage("test3");
+				SwingUtilities.invokeLater(() -> {
+//					msg.errorMessage("test4");
+					sendAgainView(detailDto);
+				});
+		}else{
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 정보가 없습니다.");
+			});
+			} 
+		});
+		
+		detail_result.exceptionally(error -> {
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null;
+        });
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("도서목록으로 돌아갑니다.");
+		detailView.dispose();
+//		bookView.setVisible(true);
+	}
+	
+	public void sendAgainView(BookDetailDTO bookDetailDTO) {
+		detailView.updateDetail(bookDetailDTO);
+	}
+	
+	private void orderRecode() {
+		msg.errorMessage("주문리스트에 등록되었습니다.");
+		msg.errorMessage(loginSession.getU_name());
+		detailView.dispose();
+	}
+
+}

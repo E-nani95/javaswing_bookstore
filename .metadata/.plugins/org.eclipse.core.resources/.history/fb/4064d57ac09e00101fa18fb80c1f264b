@@ -1,0 +1,67 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.MessageDTO;
+import db.UserDTO;
+import ui.Message;
+import ui.API.DuplicateCheckAPI;
+import view.JoinView;
+import view.MainView;
+
+public class JoinViewController {
+	JoinView joinView;
+	MainView mView;
+	Message msg = new Message();
+	DuplicateCheckAPI api_duplicate = new DuplicateCheckAPI();
+	public JoinViewController(JoinView joinView, MainView mView) {
+		this.joinView = joinView;
+		this.mView = mView;
+		
+		//버튼 이벤트
+		joinView.duplicateListener(e->duplicateCheck());
+//		joinView.joinListener(e->);
+		joinView.mainListener(e->backToMain());
+		
+	}
+	
+	private void duplicateCheck() {
+		String id=joinView.getUserId();
+		
+		if(id.isEmpty()) {
+			msg.errorMessage("빈 칸이 있습니다.");
+			return;
+		}
+		
+		CompletableFuture<MessageDTO> login = api_duplicate.duplicate(new UserDTO(id));
+		login.thenAccept(messageDto ->{
+			if(messageDto != null && messageDto.getMessage() != null) {
+				SwingUtilities.invokeLater(() -> {
+					complateLogin("USER", loginDto.getU_name(), loginDto.getU_id(), loginDto.getU_no());
+				});
+		}else{
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 회원정보가 없습니다.");
+			});
+			} 
+		});
+		
+		login.exceptionally(error -> {
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("로그인 서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null;
+        });
+	}
+	
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		joinView.dispose();
+		mView.setVisible(true);
+	}
+	
+	
+}

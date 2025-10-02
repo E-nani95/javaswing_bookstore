@@ -1,0 +1,69 @@
+package controller;
+
+//import db.LoginDAO;
+import ui.Message;
+import view.BookInsert;
+import view.BookListView;
+import view.JoinView;
+import view.LoginView;
+import view.MainView;
+import view.OrderListView;
+
+public class MainViewController {
+	MainView mView;
+	Message msg = new Message();
+
+	public MainViewController(MainView mView) {
+		this.mView = mView;
+
+		mView.loginListener(e -> {
+			String loginBtnTxt = mView.getLoginBtnTxt();
+			if (loginBtnTxt.equals("로그인")) {
+				openLoginView();
+			} else {
+				logoutProcess();
+			}
+		});
+		mView.joinListener(e -> openJoinView());
+		mView.orderListener(e -> openOrderView());
+		mView.orderhistoryListener(e -> openOrderHistoryView());
+		mView.addbookListener(e -> openBookAddView());
+		mView.quitListener(e -> openQuit());
+	}
+
+	private void logoutProcess() {
+		msg.infoMessage("로그아웃 되었습니다.");
+		mView.setLoginState("GUEST", "");
+	}
+
+	private void openLoginView() {
+		mView.dispose();
+		LoginView logView = new LoginView();
+//		LoginDAO logDao = new LoginDAO();
+		new LoginViewController(logView, mView);
+	}
+
+	private void openJoinView() {
+		mView.dispose();
+		JoinView jView = new JoinView();
+	}
+
+	private void openOrderView() {
+		mView.dispose();
+		BookListView BLView = new BookListView();
+	}
+
+	private void openOrderHistoryView() {
+		mView.dispose();
+		OrderListView OLView = new OrderListView();
+	}
+
+	private void openBookAddView() {
+		mView.dispose();
+		BookInsert BIView = new BookInsert();
+	}
+
+	private void openQuit() {
+		mView.dispose();
+	}
+}

@@ -1,0 +1,44 @@
+package controller;
+
+import javax.swing.JFileChooser;
+
+import ui.LoginSession;
+import ui.Message;
+import view.BookInsert;
+import view.MainView;
+
+public class BookInsertController {
+	BookInsert bIView;
+	MainView mView;
+	LoginSession session=LoginSession.getLoginSession();
+	Message msg = new Message();
+	
+	public BookInsertController(BookInsert bIView, MainView mView) {
+		this.bIView = bIView;
+		this.mView = mView;
+		
+		bIView.imgBtnListener(e->imgBtn());
+		bIView.insertListener(e->insertBtn());
+		bIView.mainListener(e->backToMain());
+	}
+	
+	private void imgBtn() {
+		msg.infoMessage("imgBtn");
+		JFileChooser choice = new JFileChooser();
+		choice.setDialogTitle("업로드할 이미지 선택");
+		int res = choice.showOpenDialog(choice);
+		
+		System.out.println(res);
+	}
+	
+	private void insertBtn() {
+		msg.infoMessage("insertBtn");
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		bIView.dispose();
+		mView.setVisible(true);
+	}
+	
+}

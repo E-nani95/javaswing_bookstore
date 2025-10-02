@@ -1,0 +1,63 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.BookListDTO;
+import db.LoginSession;
+import db.OrderListDto;
+import db.OrderRecodeDTO;
+import ui.Message;
+import ui.OrderListAPI;
+import view.MainView;
+import view.OrderListView;
+
+public class OrderListViewController {
+	OrderListView orderView;
+	MainView mView;
+	Message msg=new Message();
+	OrderListAPI api_list = new OrderListAPI();
+	LoginSession session = LoginSession.getLoginSession();
+	
+	public OrderListViewController(OrderListView orderView, MainView mView) {
+		this.orderView = orderView;
+		this.mView = mView;
+		
+//		orderView.deleteListener(e -> backToMain());
+		orderView.mainListener(e -> backToMain());
+
+	}
+	
+	private void orderlistProcess() {
+
+		CompletableFuture<OrderListDto[]> search_result = api_list.orderlist(new OrderRecodeDTO((int)session.getU_id()));
+		search_result.thenAccept(searchDto ->{
+			if(searchDto != null) {
+				SwingUtilities.invokeLater(() -> {
+					sendAgainView(searchDto);
+				});
+		}else{
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 정보가 없습니다.");
+			});
+			} 
+		});
+		
+		search_result.exceptionally(error -> {
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null;
+        });
+		
+		
+	}
+
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		orderView.dispose();
+		mView.setVisible(true);
+	}
+	
+}

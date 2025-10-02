@@ -1,0 +1,79 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.LoginDTO;
+import db.UserDTO;
+import ui.API;
+import ui.Message;
+import view.LoginView;
+import view.MainView;
+
+public class LoginViewController {
+	LoginView logView;
+	MainView mView;
+	Message msg = new Message();
+	API api = new API();
+	
+	public LoginViewController(LoginView logView, MainView mView) {
+		this.logView = logView;
+		this.mView = mView;
+		
+		logView.loginListener(e -> loginProcess());
+		logView.mainListener(e -> backToMain());
+	}
+
+	private void loginProcess() {
+		String id = logView.getUserId();
+		String pw = logView.getUserPw();
+		
+		if(id.isEmpty() || pw.isEmpty()) {
+			msg.errorMessage("빈 칸이 있습니다.");
+			return;
+		}
+		
+		
+		
+		// 1. API를 호출
+		CompletableFuture<LoginDTO> login = api.Login(new UserDTO(id,pw));
+		
+		// 2. 성공했을 때 실행될 코드를 예약. (thenAccept)
+		login.thenAccept(loginDto ->{
+			if(loginDto != null && loginDto.getU_name() != null && loginDto.getMessage() !=null) {
+				SwingUtilities.invokeLater(() -> {
+					complateLogin("u_name", loginDto.getU_name());
+				});
+		}else{
+			// API 통신은 성공했지만, 일치하는 정보가 없는 경우
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 회원정보가 없습니다.");
+			});
+			} 
+		});
+		
+        // 3. 실패(네트워크 오류 등)했을 때 실행될 코드를 예약합니다. (exceptionally)
+		login.exceptionally(error -> {
+            // 이 코드는 서버에 연결할 수 없거나 API 호출 자체에 문제가 생기면 실행됩니다.
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("로그인 서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null; // exceptionally는 항상 값을 반환해야 합니다.
+        });
+
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		logView.dispose();
+		mView.setVisible(true);
+	}
+
+	public void complateLogin(String loginstate, String username) {
+		msg.infoMessage(username + "님 로그인 되었습니다.");
+		mView.setLoginState(loginstate, username);
+		logView.dispose();
+		mView.setVisible(true);
+	}
+}

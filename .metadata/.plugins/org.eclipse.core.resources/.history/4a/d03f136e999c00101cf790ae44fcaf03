@@ -1,0 +1,79 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.BookListDTO;
+import ui.BookListAPI;
+import ui.Message;
+import view.BookListView;
+import view.MainView;
+import view.OrderListView;
+
+public class BookListViewController {
+	BookListView bookView;
+	MainView mView;
+	Message msg=new Message();
+	BookListAPI api = new BookListAPI();
+	
+	
+	public BookListViewController(BookListView bookView, MainView mView) {
+		this.bookView = bookView;
+		this.mView = mView;
+		
+		bookView.searchListener(e -> searchProcess());
+//		System.out.println("test1");
+		bookView.mainListener(e -> backToMain());
+	}
+	
+	private void searchProcess() {
+		String sort = bookView.getcmb();
+		String search = bookView.getsearch();
+
+		if(sort.isEmpty()) {
+			msg.errorMessage("선택 빈 칸이 있습니다.");
+			return;
+		}
+		
+		if(search.isEmpty()) {
+			msg.errorMessage("검색 빈 칸이 있습니다.");
+			return;
+		}
+		CompletableFuture<BookListDTO> search_result = api.Search(new BookListDTO(sort,search));
+		search_result.thenAccept(searchDto ->{
+			if(searchDto != null) {
+				SwingUtilities.invokeLater(() -> {
+					complateLogin("USER", seaDto.getU_name());
+				});
+		}else{
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 정보가 없습니다.");
+			});
+			} 
+		});
+		
+		login.exceptionally(error -> {
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("로그인 서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null;
+        });
+		
+		
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		bookView.dispose();
+		mView.setVisible(true);
+	}
+	
+	public void sendAgainView(String loginstate, String username) {
+		msg.infoMessage(username + "님 로그인 되었습니다.");
+		mView.setLoginState(loginstate, username);
+		logView.dispose();
+		mView.setVisible(true);
+	}
+
+}

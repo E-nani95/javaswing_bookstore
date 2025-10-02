@@ -1,0 +1,6 @@
+package db;
+// BookDTO랑 같음
+public class BookDTO {
+    int b_no, d_no, b_count, b_price;
+    String b_name, b_author, b_exp;
+}

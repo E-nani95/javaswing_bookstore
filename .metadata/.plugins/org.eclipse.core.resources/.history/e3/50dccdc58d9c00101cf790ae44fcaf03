@@ -1,0 +1,29 @@
+package controller;
+
+import ui.Message;
+import view.BookListView;
+import view.MainView;
+import view.OrderListView;
+
+public class BookListViewController {
+	BookListView bookView;
+	MainView mView;
+	Message msg=new Message();
+	System.out.println("test1");
+	
+	public BookListViewController(BookListView bookView, MainView mView) {
+		this.bookView = bookView;
+		this.mView = mView;
+		
+//		bookView.searchListener(e -> searchProcess());
+		System.out.println("test1");
+		bookView.mainListener(e -> backToMain());
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		bookView.dispose();
+		mView.setVisible(true);
+	}
+
+}

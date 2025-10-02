@@ -1,0 +1,14 @@
+package db;
+
+public class LoginSession {
+	
+	private static LoginSession loginSession;
+	
+	public LoginSession getLoginSession() {
+		if (loginSession == null) {
+			loginSession=new LoginSession();
+		}
+		return loginSession;
+	}
+
+}

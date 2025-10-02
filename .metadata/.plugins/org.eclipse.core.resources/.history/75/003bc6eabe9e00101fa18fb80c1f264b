@@ -1,0 +1,36 @@
+package controller;
+
+import ui.Message;
+import ui.API.DuplicateCheckAPI;
+import view.JoinView;
+import view.MainView;
+
+public class JoinViewController {
+	JoinView joinView;
+	MainView mView;
+	Message msg = new Message();
+	DuplicateCheckAPI api_duplicate = new DuplicateCheckAPI();
+	public JoinViewController(JoinView joinView, MainView mView) {
+		this.joinView = joinView;
+		this.mView = mView;
+		
+		//버튼 이벤트
+		joinView.duplicateListener(e->);
+//		joinView.joinListener(e->);
+		joinView.mainListener(e->backToMain());
+		
+	}
+	
+	private void duplicateCheck() {
+		
+	}
+	
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		joinView.dispose();
+		mView.setVisible(true);
+	}
+	
+	
+}

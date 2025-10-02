@@ -1,0 +1,37 @@
+package controller;
+
+import ui.LoginSession;
+import ui.Message;
+import view.BookInsert;
+import view.MainView;
+
+public class BookInsertController {
+	BookInsert bIView;
+	MainView mView;
+	LoginSession session=LoginSession.getLoginSession();
+	Message msg = new Message();
+	
+	public BookInsertController(BookInsert bIView, MainView mView) {
+		this.bIView = bIView;
+		this.mView = mView;
+		
+		bIView.imgBtnListener(e->);
+		bIView.insertListener(e->);
+		bIView.mainListener(e->backToMain());
+	}
+	
+	private void imgBtn() {
+		
+	}
+	
+	private void insertBtn() {
+		
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		bIView.dispose();
+		mView.setVisible(true);
+	}
+	
+}

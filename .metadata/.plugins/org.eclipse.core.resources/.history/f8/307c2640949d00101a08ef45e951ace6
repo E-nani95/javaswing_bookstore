@@ -1,0 +1,28 @@
+package controller;
+
+import ui.Message;
+import view.MainView;
+import view.OrderListView;
+
+public class OrderListViewController {
+	OrderListView orderView;
+	MainView mView;
+	Message msg=new Message();
+	
+	public OrderListViewController(OrderListView orderView, MainView mView) {
+		this.orderView = orderView;
+		this.mView = mView;
+		
+		orderView.deleteListener(e -> backToMain());
+//		orderView.mainListener(e -> backToMain());
+
+	}
+	
+
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		orderView.dispose();
+		mView.setVisible(true);
+	}
+	
+}

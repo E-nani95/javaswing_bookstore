@@ -1,0 +1,75 @@
+package controller;
+
+import java.util.concurrent.CompletableFuture;
+
+import javax.swing.SwingUtilities;
+
+import db.LoginDTO;
+import db.LoginSession;
+import db.UserDTO;
+import ui.LoginAPI;
+import ui.Message;
+import view.LoginView;
+import view.MainView;
+
+public class LoginViewController {
+	LoginView logView;
+	MainView mView;
+	Message msg = new Message();
+	LoginAPI api = new LoginAPI();
+	
+	public LoginViewController(LoginView logView, MainView mView) {
+		this.logView = logView;
+		this.mView = mView;
+		
+		logView.loginListener(e -> loginProcess());
+		logView.mainListener(e -> backToMain());
+	}
+
+	private void loginProcess() {
+		String id = logView.getUserId();
+		String pw = logView.getUserPw();
+		
+		if(id.isEmpty() || pw.isEmpty()) {
+			msg.errorMessage("빈 칸이 있습니다.");
+			return;
+		}
+		
+		
+		
+		CompletableFuture<UserDTO> login = api.Login(new UserDTO(id,pw));
+		login.thenAccept(loginDto ->{
+			if(loginDto != null && loginDto.getU_name() != null) {
+				SwingUtilities.invokeLater(() -> {
+					complateLogin("USER", loginDto.getU_name());
+				});
+		}else{
+			SwingUtilities.invokeLater(()->{
+				msg.errorMessage("일치하는 회원정보가 없습니다.");
+			});
+			} 
+		});
+		
+		login.exceptionally(error -> {
+            SwingUtilities.invokeLater(() -> {
+                msg.errorMessage("로그인 서버 접속에 실패했습니다: " + error.getMessage());
+            });
+            return null;
+        });
+
+	}
+	
+	private void backToMain() {
+		msg.infoMessage("Main Page로 돌아갑니다.");
+		logView.dispose();
+		mView.setVisible(true);
+	}
+
+	public void complateLogin(String loginstate, String username) {
+		msg.infoMessage(username + "님 로그인 되었습니다.");
+		mView.setLoginState(loginstate, username);
+		LoginSession loginSession = new LoginSession();
+		logView.dispose();
+		mView.setVisible(true);
+	}
+}
